@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'none'; img-src 'self'; manifest-src 'self'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Conductor">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="style.css">
+  <title>Conductor · HoFi Passport</title>
+</head>
+<body>
+  <main>
+    <h1>Conductor</h1>
+    <p class="nota">Prueba de la clave del conductor (ADR 0014, peldaño 1). Esta página no se conecta a ningún servicio.</p>
+
+    <section id="no-soportado" hidden>
+      <h2>Este navegador no sirve</h2>
+      <p id="motivo"></p>
+      <p>Hace falta Chrome 137 o posterior, Firefox 129 o posterior, o iOS 17 o posterior, y la página abierta por HTTPS.</p>
+    </section>
+
+    <section id="clave" hidden>
+      <h2>Clave</h2>
+      <div id="sin-clave" hidden>
+        <p>Este dispositivo todavía no tiene una clave de conductor.</p>
+        <button id="generar" type="button">Generar clave</button>
+      </div>
+      <dl id="con-clave" hidden>
+        <dt>Identificador (kid)</dt><dd><code id="kid"></code></dd>
+        <dt>Clave pública</dt><dd><code id="publica"></code></dd>
+        <dt>Creada</dt><dd id="creada"></dd>
+        <dt>Origen</dt><dd id="origen-clave"></dd>
+        <dt>Almacenamiento persistente</dt><dd id="persistente"></dd>
+        <dt>Instalada en la pantalla de inicio</dt><dd id="instalada"></dd>
+      </dl>
+    </section>
+
+    <section id="firma" hidden>
+      <h2>Firmar un veredicto de prueba</h2>
+      <label for="nonce">Nonce</label>
+      <input id="nonce" autocomplete="off" spellcheck="false">
+      <div class="fila">
+        <button id="nuevo-nonce" type="button">Nuevo nonce de prueba</button>
+        <button id="firmar" type="button">Firmar</button>
+      </div>
+      <p id="resultado" role="status"></p>
+      <textarea id="reporte" rows="8" readonly hidden></textarea>
+      <button id="copiar" type="button" hidden>Copiar reporte</button>
+    </section>
+
+    <section id="peligro" hidden>
+      <h2>Borrar la clave</h2>
+      <p>Una clave borrada no se recupera. Si ya estaba registrada, hay que registrar una nueva y revocar la vieja.</p>
+      <button id="borrar" type="button" class="peligro">Borrar clave</button>
+      <button id="confirmar-borrado" type="button" class="peligro" hidden>Confirmar: borrar para siempre</button>
+    </section>
+  </main>
+  <script type="module" src="app.mjs"></script>
+</body>
+</html>

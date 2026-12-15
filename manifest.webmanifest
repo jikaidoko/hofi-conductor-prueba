@@ -1,0 +1,10 @@
+{
+  "name": "Conductor · HoFi Passport",
+  "short_name": "Conductor",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1f3a2e",
+  "lang": "es"
+}

@@ -1,0 +1,63 @@
+body {
+  font-family: system-ui, sans-serif;
+  margin: 0;
+  color: #1a1a1a;
+  background: #fff;
+}
+
+main {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+.nota {
+  color: #555;
+}
+
+section {
+  margin-top: 1.5rem;
+}
+
+dt {
+  font-weight: 600;
+  margin-top: 0.5rem;
+}
+
+dd {
+  margin: 0;
+}
+
+code {
+  word-break: break-all;
+}
+
+input,
+textarea {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  padding: 0.5rem;
+}
+
+textarea {
+  font-family: ui-monospace, monospace;
+  font-size: 0.8rem;
+  margin-top: 0.5rem;
+}
+
+.fila {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+button {
+  font: inherit;
+  padding: 0.6rem 1rem;
+  min-height: 2.75rem;
+}
+
+.peligro {
+  color: #8a1c1c;
+}
