@@ -2,7 +2,8 @@
 // the key, signs a test verdict and builds a device report that
 // offchain/conductor_veredicto_itest.py --reporte verifies with the server's verifier.
 import { ed25519Supported, newConductorKey, randomTestNonce, signVerdict, verifyVerdict } from "./verdict.mjs";
-import { deleteKey, loadKey, requestPersistence, saveKey } from "./keystore.mjs";
+import { createKeyOnce } from "./keylife.mjs";
+import { addKey, deleteKey, loadKey, requestPersistence } from "./keystore.mjs";
 
 const REPORT_FORMAT = "hofi-conductor-device-report/v1";
 const $ = (id) => document.getElementById(id);
@@ -38,13 +39,34 @@ function refuse(reason) {
   show("no-soportado");
 }
 
+function notice(text) {
+  $("aviso-clave").textContent = text;
+}
+
+/** Persistence is a bonus: failing to get it must not hide a key that is already stored. */
+async function tryPersistence() {
+  try {
+    return await requestPersistence();
+  } catch {
+    return false;
+  }
+}
+
 async function generate() {
-  const key = await newConductorKey();
-  state.key = { ...key, createdAt: Date.now() };
-  await saveKey(state.key);
-  state.reloaded = false;
-  state.persistent = await requestPersistence();
-  renderKey();
+  $("generar").disabled = true;
+  notice("");
+  try {
+    const { key, created } = await createKeyOnce({ loadKey, addKey }, newConductorKey);
+    state.key = key;
+    state.reloaded = !created;
+    if (!created) notice("Este dispositivo ya tenía una clave: se conserva esa.");
+    state.persistent = await tryPersistence();
+    renderKey();
+  } catch (error) {
+    notice(`No se pudo guardar la clave en este dispositivo: ${error.message}. No quedó ninguna clave nueva.`);
+  } finally {
+    $("generar").disabled = false;
+  }
 }
 
 async function sign() {
@@ -87,7 +109,13 @@ async function copyReport() {
 }
 
 async function erase() {
-  await deleteKey();
+  try {
+    await deleteKey();
+  } catch (error) {
+    notice(`No se pudo borrar la clave: ${error.message}. La clave sigue en este dispositivo.`);
+    return;
+  }
+  notice("");
   state.key = null;
   state.lastReport = null;
   show("confirmar-borrado", false);
@@ -112,7 +140,7 @@ async function start() {
 
   state.key = await loadKey();
   state.reloaded = state.key !== null;
-  if (state.key) state.persistent = await requestPersistence();
+  if (state.key) state.persistent = await tryPersistence();
   renderKey();
 }
 

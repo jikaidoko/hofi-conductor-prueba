@@ -24,8 +24,8 @@ async function run(mode, action) {
       const tx = db.transaction(STORE, mode);
       const request = action(tx.objectStore(STORE));
       tx.oncomplete = () => resolve(request.result);
-      tx.onerror = () => reject(tx.error);
-      tx.onabort = () => reject(tx.error);
+      // Only `abort`: when `error` bubbles up, tx.error is still null and the reason would be lost.
+      tx.onabort = () => reject(tx.error ?? request.error ?? new Error("storage transaction aborted"));
     });
   } finally {
     db.close();
@@ -37,9 +37,18 @@ export async function loadKey() {
   return (await run("readonly", (store) => store.get(SLOT))) ?? null;
 }
 
-/** Stores {privateKey, publicKey, publicRaw, publicHex, kid, createdAt}. */
-export async function saveKey(record) {
-  await run("readwrite", (store) => store.put(record, SLOT));
+/**
+ * Stores {privateKey, publicKey, publicRaw, publicHex, kid, createdAt} in an EMPTY slot. Returns
+ * false if the device already has a key: `add`, unlike `put`, never overwrites, even across tabs.
+ */
+export async function addKey(record) {
+  try {
+    await run("readwrite", (store) => store.add(record, SLOT));
+    return true;
+  } catch (error) {
+    if (error?.name === "ConstraintError") return false;
+    throw error;
+  }
 }
 
 export async function deleteKey() {
