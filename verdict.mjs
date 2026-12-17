@@ -107,7 +107,19 @@ export async function verifyVerdict(publicKey, token) {
   }
 }
 
-/** A nonce for the device test only. In the real alta the nonce comes from passport. */
+/**
+ * A nonce for the device test only: 22 characters, while passport issues 43 (32 random bytes), so
+ * a test verdict can never match a nonce that passport is waiting for.
+ */
 export function randomTestNonce() {
   return b64u(globalThis.crypto.getRandomValues(new Uint8Array(16)));
+}
+
+/**
+ * The only signer the device test page uses. It takes no nonce: a page that signs whatever is
+ * pasted into it would, with a registered key, hand out verdicts the server accepts.
+ */
+export async function signTestVerdict(conductor) {
+  const nonce = randomTestNonce();
+  return { nonce, token: await signVerdict(conductor, { nonce }) };
 }

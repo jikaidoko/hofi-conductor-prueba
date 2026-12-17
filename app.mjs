@@ -1,7 +1,7 @@
 // Wiring of the conductor page, rung P1 of ADR 0014. No network: the page generates and keeps
 // the key, signs a test verdict and builds a device report that
 // offchain/conductor_veredicto_itest.py --reporte verifies with the server's verifier.
-import { ed25519Supported, newConductorKey, randomTestNonce, signVerdict, verifyVerdict } from "./verdict.mjs";
+import { ed25519Supported, newConductorKey, signTestVerdict, verifyVerdict } from "./verdict.mjs";
 import { createKeyOnce } from "./keylife.mjs";
 import { addKey, deleteKey, loadKey, requestPersistence } from "./keystore.mjs";
 
@@ -70,9 +70,8 @@ async function generate() {
 }
 
 async function sign() {
-  const nonce = $("nonce").value.trim();
   try {
-    const token = await signVerdict(state.key, { nonce });
+    const { nonce, token } = await signTestVerdict(state.key);
     const verified = await verifyVerdict(state.key.publicKey, token);
     if (!verified) throw new Error("la firma no verifica en este dispositivo");
     state.lastReport = {
@@ -130,9 +129,7 @@ async function start() {
   if (!(await ed25519Supported())) return refuse("Este navegador no puede generar claves Ed25519.");
 
   show("clave");
-  $("nonce").value = randomTestNonce();
   $("generar").addEventListener("click", generate);
-  $("nuevo-nonce").addEventListener("click", () => { $("nonce").value = randomTestNonce(); });
   $("firmar").addEventListener("click", sign);
   $("copiar").addEventListener("click", copyReport);
   $("borrar").addEventListener("click", () => show("confirmar-borrado"));

@@ -32,7 +32,6 @@ code {
   word-break: break-all;
 }
 
-input,
 textarea {
   width: 100%;
   box-sizing: border-box;
@@ -43,12 +42,6 @@ textarea {
 textarea {
   font-family: ui-monospace, monospace;
   font-size: 0.8rem;
-  margin-top: 0.5rem;
-}
-
-.fila {
-  display: flex;
-  gap: 0.5rem;
   margin-top: 0.5rem;
 }
 

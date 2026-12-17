@@ -43,12 +43,8 @@
 
     <section id="firma" hidden>
       <h2>Firmar un veredicto de prueba</h2>
-      <label for="nonce">Nonce</label>
-      <input id="nonce" autocomplete="off" spellcheck="false">
-      <div class="fila">
-        <button id="nuevo-nonce" type="button">Nuevo nonce de prueba</button>
-        <button id="firmar" type="button">Firmar</button>
-      </div>
+      <p>Firma un valor al azar que esta página genera en el momento. No sirve para un alta.</p>
+      <button id="firmar" type="button">Firmar</button>
       <p id="resultado" role="status"></p>
       <textarea id="reporte" rows="8" readonly hidden></textarea>
       <button id="copiar" type="button" hidden>Copiar reporte</button>
