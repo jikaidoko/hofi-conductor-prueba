@@ -2,7 +2,7 @@
 // the key, signs a test verdict and builds a device report that
 // offchain/conductor_veredicto_itest.py --reporte verifies with the server's verifier.
 import { ed25519Supported, newConductorKey, signTestVerdict, verifyVerdict } from "./verdict.mjs";
-import { createKeyOnce } from "./keylife.mjs";
+import { createKeyOnce, signWithStoredKey } from "./keylife.mjs";
 import { addKey, deleteKey, loadKey, requestPersistence } from "./keystore.mjs";
 
 const REPORT_FORMAT = "hofi-conductor-device-report/v1";
@@ -69,9 +69,30 @@ async function generate() {
   }
 }
 
+/** Forgets the last report, which belongs to a key that is no longer the one on screen. */
+function clearReport() {
+  state.lastReport = null;
+  show("confirmar-borrado", false);
+  show("reporte", false);
+  show("copiar", false);
+  $("resultado").textContent = "";
+}
+
 async function sign() {
   try {
-    const { nonce, token } = await signTestVerdict(state.key);
+    const { key, signed } = await signWithStoredKey({ loadKey }, state.key, signTestVerdict);
+    if (!signed) {
+      state.key = key;
+      state.reloaded = true;
+      clearReport();
+      renderKey();
+      notice(key
+        ? "La clave cambió en otra pestaña: ahora se muestra la actual. No se firmó nada."
+        : "La clave ya no está en este dispositivo: se borró en otra pestaña. No se firmó nada.");
+      return;
+    }
+    notice("");
+    const { nonce, token } = signed;
     const verified = await verifyVerdict(state.key.publicKey, token);
     if (!verified) throw new Error("la firma no verifica en este dispositivo");
     state.lastReport = {
@@ -116,11 +137,7 @@ async function erase() {
   }
   notice("");
   state.key = null;
-  state.lastReport = null;
-  show("confirmar-borrado", false);
-  show("reporte", false);
-  show("copiar", false);
-  $("resultado").textContent = "";
+  clearReport();
   renderKey();
 }
 

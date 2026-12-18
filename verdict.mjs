@@ -100,7 +100,9 @@ export async function verifyVerdict(publicKey, token) {
     const keys = Object.keys(payload).sort().join(",");
     if (keys !== "issued_at,kid,nonce,origen" || !Number.isSafeInteger(payload.issued_at)) return null;
     if (b64u(te.encode(canonicalPayload(payload))) !== payloadText) return null;
-    const ok = await subtle().verify({ name: "Ed25519" }, publicKey, b64uDecode(signatureText), signedBytes(payload));
+    const signature = b64uDecode(signatureText);
+    if (b64u(signature) !== signatureText) return null;
+    const ok = await subtle().verify({ name: "Ed25519" }, publicKey, signature, signedBytes(payload));
     return ok ? payload : null;
   } catch {
     return null;
